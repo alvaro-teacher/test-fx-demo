@@ -12,7 +12,8 @@ public class UniverseException extends IllegalArgumentException {
     public static final String INVALID_LAST_ALBEDO_MEASUREMENT = "[ERROR] Last albedo measurement cannot be null or in the future";
     public static final String INVALID_PLANET_LIST = "[ERROR] Planet list cannot be empty or null";
 
-    public UniverseException(String message) {
+    public UniverseException(String message)
+    {
         super(message);
     }
 }

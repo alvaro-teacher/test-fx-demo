@@ -36,7 +36,7 @@ public class PlayViewController {
     private Button deleteButton;
 
     private String currentLevel = "planets";    // Tracks the current table level
-    private int selectedSolarSystem = 1;        // Id from the selected solar system
+    private int selectedSolarSystem_id = 1;        // Id from the selected solar system
 
     @FXML
     public void initialize() {
@@ -57,14 +57,15 @@ public class PlayViewController {
                 List.of("id", "name", "star", "distance", "radius"),
                 solarSystems,
                 selection -> {
-                    selectedSolarSystem = Integer.parseInt(selection.getFirst());
+                    selectedSolarSystem_id = Integer.parseInt(selection.getFirst());
                     loadPlanetsTable();
                 }
         );
     }
+
     private void loadPlanetsTable() {
         currentLevel = "planets";
-        List<String> planets = controller.getPlanetsData(selectedSolarSystem);
+        List<String> planets = controller.getPlanetsData(selectedSolarSystem_id);
 
         setupTable(
                 List.of("ID", "Planets", "Mass", "Radius", "Gravity", "Last albedo measurement date"),
@@ -94,11 +95,13 @@ public class PlayViewController {
         mainTableView.setOnMouseClicked(null);
     }
 
-    private void addNewEmptyRow() {
+    private void addNewEmptyRow()
+    {
         mainTableView.getItems().add(new ArrayList<>(List.of("", "", "", "", "")));
     }
-    private void updatePlanetInController(List<String> row) {
 
+    private void updatePlanetInController(List<String> row)
+    {
         String name = row.get(1); // Name is a string, no parsing errors possible
 
         double mass;
@@ -143,14 +146,16 @@ public class PlayViewController {
         }
 
         try {
-            controller.updatePlanet(selectedSolarSystem, name, mass, radius, gravity, date);
+            controller.updatePlanet(selectedSolarSystem_id, name, mass, radius, gravity, date);
         } catch (Exception e) {
             showErrorDialog("Invalid planet update", e.getMessage());
         }
 
         mainTableView.refresh(); // Sincroniza la vista con los cambios en la lista 'row'
     }
-    private void showErrorDialog(String title, String message) {
+
+    private void showErrorDialog(String title, String message)
+    {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle(title);
         alert.setHeaderText(null);
@@ -158,7 +163,8 @@ public class PlayViewController {
         alert.showAndWait();
     }
 
-    private void setupTable(List<String> headers, List<String> keys, List<String> data, TableRowClickListener listener) {
+    private void setupTable(List<String> headers, List<String> keys, List<String> data, TableRowClickListener listener)
+    {
         mainTableView.getColumns().clear();
 
         // Crear columnas dinámicamente
@@ -193,9 +199,11 @@ public class PlayViewController {
         }
     }
 
-
-    // Parses a Json, with a specificed list of strings to a list of the values
-    private List<String> parseJsonToList(String json, List<String> keys) {
+    /*
+    * Parses a Json, with a specificed list of strings to a list of the values
+    */
+    private List<String> parseJsonToList(String json, List<String> keys)
+    {
         Gson gson = new Gson();
         Map<String, Object> map = gson.fromJson(json, Map.class);
         List<String> values = new ArrayList<>();
@@ -224,9 +232,9 @@ public class PlayViewController {
         backButton.setOnAction(e -> {
             System.out.println(currentLevel);
             try {
-                if ("planets".equals(currentLevel)) {
+                if (currentLevel.equals("planets")) {
                     loadSolarSystemsTable();
-                } else if ("solarSystems".equals(currentLevel)) {
+                } else if (currentLevel.equals("solarSystems")) {
                     UniGraoVerse.main.goScene("main");
                 } else {
                     System.out.println("Invalid level");
@@ -237,7 +245,9 @@ public class PlayViewController {
         });
     }
 
-    // Add planet/solar system logic
+    /*
+     * Add planet/solar system logic
+     */
     @FXML
     private void setupAddButton() {
         addButton.setOnAction(e -> showAddDialog());
@@ -258,7 +268,8 @@ public class PlayViewController {
     }
 
 
-    private void showAddDialog() {
+    private void showAddDialog()
+    {
         Dialog<List<String>> dialog = new Dialog<>();
         dialog.setTitle("Add New " + (currentLevel.equals("planets") ? "Planet" : "Solar System"));
         dialog.setHeaderText("Enter the details for the new " + currentLevel);
@@ -295,7 +306,9 @@ public class PlayViewController {
 
         dialog.showAndWait().ifPresent(this::processNewEntry);
     }
-    private void processNewEntry(List<String> data) {
+
+    private void processNewEntry(List<String> data)
+    {
         try {
             if (currentLevel.equals("planets")) {
                 // Validar y parsear igual que en updatePlanetInController
@@ -305,7 +318,7 @@ public class PlayViewController {
                 double gravity = Double.parseDouble(data.get(3));
                 LocalDate date = data.get(4).isEmpty() ? null : LocalDate.parse(data.get(4));
 
-                controller.addPlanet(selectedSolarSystem, name, mass, radius, gravity, date);
+                controller.addPlanet(selectedSolarSystem_id, name, mass, radius, gravity, date);
                 loadPlanetsTable(); // Recargar tabla
             } else {
                 // Lógica para Solar System
@@ -321,8 +334,10 @@ public class PlayViewController {
             showErrorDialog("Input Error", "Check your data formats: " + e.getMessage());
         }
     }
+
     @FunctionalInterface
-    private interface TableRowClickListener {
+    private interface TableRowClickListener
+    {
         void onRowClick(List<String> row);
     }
 }

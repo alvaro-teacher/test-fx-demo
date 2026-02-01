@@ -5,84 +5,79 @@ import java.time.LocalDate;
 import java.util.*;
 
 import com.google.gson.Gson;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Query;
+import org.ieselgrao.hibernatepractica.dao.PersistenceService;
 import org.ieselgrao.hibernatepractica.model.Planet;
 import org.ieselgrao.hibernatepractica.model.SolarSystem;
+
 /**
  * Controller class for the UniGraoVerse application
  */
 public class UniGraoVerseController {
 
-    private LinkedList<SolarSystem> solarSystems;
+    private List<SolarSystem> solarSystems;
 
     public UniGraoVerseController() {
+        /*PersistenceService.insertHardcodedData();*/
         solarSystems = loadSolarSystems();
-        loadPlanets();
     }
 
-    // TODO: Load all planets from the selected persistence unit
-    private LinkedList<SolarSystem> loadSolarSystems()
+    /*
+    * Carga todos los SolarSystems (de la unidad de persistencia seleccionada);
+    *   no los carga con sus planetas;
+    */
+    private List<SolarSystem> loadSolarSystems()
     {
-        // This method is "hardcoded" to have some initial data
-        LinkedList<SolarSystem> solarSystems = new LinkedList<>();
-        solarSystems.add(new SolarSystem("Sistema Solar", "Sol", 0, 40));
-        solarSystems.get(0).setId(1); // Also, the id should not be setted like this!! Remove setId method in the future
+        EntityManager em = PersistenceService.createEntityManager(); //Creamos el EM
+        List<SolarSystem> solarSystems = null;
 
-        solarSystems.add(new SolarSystem("Lich system", "Lich", 700, 0.46));
-        solarSystems.get(1).setId(2);
-
-        solarSystems.add(new SolarSystem("Sistema Inventado", "Aitana", 100, 55));
-        solarSystems.get(2).setId(3);
+        try {
+            //Usaremos una consulta de JPQL
+            String jpqlQuery = "SELECT p FROM SolarSystem p";
+            Query q = em.createQuery(jpqlQuery, SolarSystem.class);
+            solarSystems = q.getResultList();
+        }
+        catch (Exception e) {
+            System.out.println("Error al importar todos los sistemas solares: " + e.getMessage());
+        }
+        finally {
+            //Cerramos el EM
+            if (em != null && em.isOpen())
+                em.close();
+        }
 
         return solarSystems;
     }
 
-    // TODO: Load all planets from the selected persistence unit
-    private void loadPlanets()
+    /*
+     * Carga un SolarSystem (de la unidad de persistencia seleccionada);
+     *   lo carga con sus planetas;
+     */
+    private SolarSystem loadSolarSystemWithPlanets(int solarSystem_id)
     {
-        // This method is "hardcoded" to have some initial data
-        // Should be removed in the future
-        LinkedList<Planet> solarPlanets = new LinkedList<>();
-        solarPlanets.add(new Planet("Mercurio", 0, 3.3011e23, 2439.7, 3.7, LocalDate.of(2023, 1, 15), false));
-        solarPlanets.add(new Planet("Venus", 0, 4.8675e24, 6051.8, 8.87, LocalDate.of(2023, 2, 20), false));
-        solarPlanets.add(new Planet("Tierra", 1, 5.972e24, 6371.0, 9.80, LocalDate.of(2024, 1, 1), false));
-        solarPlanets.add(new Planet("Marte", 2, 6.4171e23, 3389.5, 3.71, LocalDate.of(2023, 5, 5), false));
-        solarPlanets.add(new Planet("Júpiter", 95, 1.898e27, 69911.0, 24.79, LocalDate.of(2022, 11, 30), true));
-        solarPlanets.add(new Planet("Saturno", 146, 5.683e26, 58232.0, 10.44, LocalDate.of(2023, 10, 10), true));
-        solarPlanets.add(new Planet("Urano", 27, 8.681e25, 25362.0, 8.69, LocalDate.of(2023, 9, 25), true));
-        solarPlanets.add(new Planet("Neptuno", 16, 1.024e26, 24622.0, 11.15, LocalDate.of(2023, 7, 18), true));
-        solarPlanets.add(new Planet("Plutón", 5, 1.309e22, 1188.3, 0.62, LocalDate.of(2023, 4, 12), false));
-        solarSystems.getFirst().setPlanets(solarPlanets);
+        EntityManager em = PersistenceService.createEntityManager();
+        SolarSystem solarSystem = null;
 
-        LinkedList<Planet> lichPlanets = new LinkedList<>();
-        lichPlanets.add(new Planet("Draugr", 0, 1.194e23, 1400.0, 0.45, LocalDate.of(2012, 1, 21), false));
-        lichPlanets.add(new Planet("Poltergeist", 1, 2.568e25, 9400.0, 12.8, LocalDate.of(2013, 1, 21), false));
-        lichPlanets.add(new Planet("Phobetor", 2, 2.329e25, 9100.0, 11.2, LocalDate.of(2014, 1, 21), false));
-        lichPlanets.add(new Planet("Lich-e", 3, 2.38e21, 450.0, 0.08, LocalDate.of(2002, 2, 10), false));
-        solarSystems.get(1).setPlanets(lichPlanets);
+        try {
+            //Usaremos una consulta de JPQL
+            String jpqlQuery = "SELECT s FROM SolarSystem s LEFT JOIN FETCH s.planets WHERE s.id = :id";
+            Query q = em.createQuery(jpqlQuery, SolarSystem.class);
+            q.setParameter("id", solarSystem_id);
+            solarSystem = (SolarSystem) q.getSingleResult();
 
-        LinkedList<Planet> inventedPlanets = new LinkedList<>();
-        inventedPlanets.add(new Planet("Tatooine", 0, 3.3011e23, 2439.7, 3.7, LocalDate.of(2023, 1, 15), false));
-        inventedPlanets.add(new Planet("Arrakis", 0, 4.8675e24, 6051.8, 8.87, LocalDate.of(2023, 2, 20), false));
-        inventedPlanets.add(new Planet("Pandora", 1, 5.972e24, 6371.0, 9.80, LocalDate.of(2024, 1, 1), false));
-        inventedPlanets.add(new Planet("Solaris", 2, 6.4171e23, 3389.5, 3.71, LocalDate.of(2023, 5, 5), false));
-        solarSystems.get(2).setPlanets(inventedPlanets);
-
-
-        // Asign IDs.
-        // TODO: remove this loop. IDs should be added in other way
-        // Also, ID should not repeat even in different solar sistems
-        for (SolarSystem ss : solarSystems)
-        {
-            System.out.println("Loaded " + ss.getPlanets().size() + " planets " + " for " + ss.getName());
-
-            List<Planet> planets = ss.getPlanets();
-            for (int i = 0; i < planets.size(); i++)
-            {
-                planets.get(i).setId(i+1); // Id starts by 1
-            }
         }
-    }
+        catch (Exception e) {
+            System.out.println("Error al importar el sistema solar seleccionado con sus planetas: " + e.getMessage());
+        }
+        finally {
+            //Cerramos el EM
+            if (em != null && em.isOpen())
+                em.close();
+        }
 
+        return solarSystem;
+    }
 
     /**
      * TODO:Add a solar system to the controller. Also, call persistence!
@@ -90,6 +85,7 @@ public class UniGraoVerseController {
     public void addSolarSystem(String name, String starName, double starDistance, double Radius) {
         // solarSystems.add(new ...)
     }
+
     /**
      * TODO: Update an existing planet to the controller. Also, call persistence!
      * @return true is succesful, false if fail
@@ -137,7 +133,8 @@ public class UniGraoVerseController {
      * Get the list of solar systems
      * @return List of solar system in JSON format with keys name, star and radius
      */
-    public List<String> getSolarSystemsData() {
+    public List<String> getSolarSystemsData()
+    {
         List<String> solarSystemsData = new ArrayList<>();
         Gson gson = new Gson();
         for (SolarSystem s : solarSystems){
@@ -152,6 +149,7 @@ public class UniGraoVerseController {
 
         return solarSystemsData;
     }
+
     /**
      * Get the list of planets for a given solar system
      * @return A list with all planets data, in json format with keys 'name', 'mass' and 'radius'
@@ -159,28 +157,23 @@ public class UniGraoVerseController {
     public List<String> getPlanetsData(int solarSystemId) {
         List<String> planetsData = new ArrayList<>();
         Gson gson = new Gson();
-        for (SolarSystem s : solarSystems)
-        {
-            if (s.getId() != solarSystemId)   // Chose planets from right solar system
-            {
-                continue;
-            }
-            for (Planet p : s.getPlanets()){
-                Map<String, String> data = new HashMap<>();
-                data.put("id", String.valueOf(p.getId()));
-                data.put("name", p.getName());
-                data.put("mass", String.valueOf(p.getMass()));
-                data.put("radius", String.valueOf(p.getRadius()));
-                data.put("gravity", String.valueOf(p.getGravity()));
-                data.put("date", String.valueOf(p.getLastAlbedoMeasurement()));
-                planetsData.add(gson.toJson(data));
-            }
+
+        // Cargar el SolarSystem seleccionado con sus planets
+        SolarSystem ss = loadSolarSystemWithPlanets(solarSystemId);
+
+        for (Planet p : ss.getPlanets()){
+            Map<String, String> data = new HashMap<>();
+            data.put("id", String.valueOf(p.getId()));
+            data.put("name", p.getName());
+            data.put("mass", String.valueOf(p.getMass()));
+            data.put("radius", String.valueOf(p.getRadius()));
+            data.put("gravity", String.valueOf(p.getGravity()));
+            data.put("date", String.valueOf(p.getLastAlbedoMeasurement()));
+            planetsData.add(gson.toJson(data));
         }
 
         return planetsData;
     }
-
-
 
 
 }

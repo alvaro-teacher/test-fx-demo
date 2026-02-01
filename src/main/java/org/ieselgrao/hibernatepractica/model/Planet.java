@@ -1,32 +1,47 @@
 package org.ieselgrao.hibernatepractica.model;
 
+import jakarta.persistence.*;
+
 import java.time.LocalDate;
 
+@Entity
 public class Planet {
-
     // Constants for minimum values
     private static final double MIN_MASS = 1e18;
     private static final double MIN_RADIUS = 400;
 
-    /*
-        Probablemente quieras guardar una referencia al sistema solar para las tablas SQL,
-        deberías considerar la posibilidad de añadir un campo:
-        private SolarSystem solarSystem
-     */
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY) //Para que Hibernate lo autogenere (autoincremental)
     private int id;
+    @Column(name="name")
     private String name;
+    @Column(name="number_of_moons")
     private int numberOfMoons;
+    @Column(name="mass")
     private double mass;
+    @Column(name="radius")
     private double radius;
+    @Column(name="gravity")
     private double gravity;
+    @Column(name="last_albedo_measurement")
     private LocalDate lastAlbedoMeasurement;
+    @Column(name="has_rings")
     private boolean hasRings;
 
-    // Constructor with no "numerOfMoons" and no "hasRings" to simplify things
+    @ManyToOne
+    @JoinColumn(name = "solar_system_id")
+    private SolarSystem solarSystem;
+
+    //Contructor sin parámetros requerido por Hibernate
+    public Planet()
+    {
+    }
+    //Constructor sin "numerOfMoons" ni "hasRings"
     public Planet(String name, double mass, double radius, double gravity, LocalDate lastAlbedoMeasurement) {
         this(name, 0, mass, radius, gravity, lastAlbedoMeasurement, false);
     }
+    //Constructor con todo excepto el SolarSystem al que pertenece
     public Planet(String name, int numberOfMoons, double mass, double radius, double gravity, LocalDate lastAlbedoMeasurement, boolean hasRings) {
         setName(name);
         setNumberOfMoons(numberOfMoons);
@@ -36,13 +51,15 @@ public class Planet {
         setLastAlbedoMeasurement(lastAlbedoMeasurement);
         setHasRings(hasRings);
     }
+    //Contructor con todo, incluyendo el SolarSystem al que pertenece
+    public Planet(String name, int numberOfMoons, double mass, double radius, double gravity, LocalDate lastAlbedoMeasurement, boolean hasRings, SolarSystem solarSystem) {
+        this(name, numberOfMoons, mass, radius, gravity, lastAlbedoMeasurement, hasRings);
+        this.solarSystem = solarSystem;
+    }
 
     // Getters and setters
     public int getId(){
         return id;
-    }
-    public void setId(int id){  // Should be removed in the future, since ID should not be assigned this way
-        this.id = id;
     }
 
     public String getName() {
@@ -74,6 +91,7 @@ public class Planet {
         }
         this.mass = mass;
     }
+
     public double getRadius() {
         return radius;
     }
@@ -83,6 +101,7 @@ public class Planet {
         }
         this.radius = radius;
     }
+
     public double getGravity() {
         return gravity;
     }
@@ -92,6 +111,7 @@ public class Planet {
         }
         this.gravity = gravity;
     }
+
     public LocalDate getLastAlbedoMeasurement() {
         return lastAlbedoMeasurement;
     }
@@ -102,10 +122,20 @@ public class Planet {
         }
         this.lastAlbedoMeasurement = lastAlbedoMeasurement;
     }
+
     public boolean hasRings() {
         return hasRings;
     }
     public void setHasRings(boolean hasRings) {
         this.hasRings = hasRings;
     }
+
+    public SolarSystem getSolarSystem() {
+        return solarSystem;
+    }
+    public void setSolarSystem(SolarSystem solarSystem) {
+        this.solarSystem = solarSystem;
+    }
+
+
 }

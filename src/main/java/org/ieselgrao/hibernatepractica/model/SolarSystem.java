@@ -1,14 +1,34 @@
 package org.ieselgrao.hibernatepractica.model;
 
-import java.util.LinkedList;
+import jakarta.persistence.*;
 
+import java.util.LinkedList;
+import java.util.List;
+
+@Entity
 public class SolarSystem {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY) //Para que Hibernate lo autogenere (autoincremental)
     private int id;
+    @Column(name="name")
     private String name;
+    @Column(name="star_name")
     private String starName;
+    @Column(name="star_distance")
     private double starDistance; // Main star distance to the Sun, in parsecs
+    @Column(name="radius")
     private double Radius;      // Distance to most far away planet, in UA
-    private LinkedList<Planet> planets;
+
+    @OneToMany(mappedBy = "solarSystem", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Planet> planets;
+    // 'mappedBy' indica que la FK en Planet está en su atributo solarSystem
+    // 'cascade = ALL' hace que al persistir un SolarSystem se persistan también sus Planet
+
+
+    //Contructor sin parámetros requerido por Hibernate
+    public SolarSystem()
+    {
+    }
 
     public SolarSystem(String name, String starName, double starDistance, double Radius) {
         this.name = name;
@@ -68,15 +88,21 @@ public class SolarSystem {
         this.Radius = Radius;
     }
 
-    public LinkedList<Planet> getPlanets() {
+    public List<Planet> getPlanets() {
         return planets;
     }
-
-    public void setPlanets(LinkedList<Planet> planets) {
+    public void setPlanets(List<Planet> planets) {
         if (planets == null || planets.isEmpty())
         {
             throw new UniverseException(UniverseException.INVALID_PLANET_LIST);
         }
-        this.planets = planets;
+        for (Planet p : planets)
+        {
+            p.setSolarSystem(this);  // Asignamos a cada planeta, este sistema solar
+        }
+        this.planets = planets; // Asignamos a este sistema solar, la lista de planetas pasada
     }
+
+
+
 }

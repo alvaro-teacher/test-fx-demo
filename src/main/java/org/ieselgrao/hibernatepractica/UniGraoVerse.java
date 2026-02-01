@@ -4,6 +4,7 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import org.ieselgrao.hibernatepractica.dao.PersistenceService;
 import org.ieselgrao.hibernatepractica.model.UniverseException;
 
 import java.io.IOException;
@@ -12,7 +13,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class UniGraoVerse extends Application {
-
 
     /**
      * Window/stage's width.
@@ -33,7 +33,6 @@ public class UniGraoVerse extends Application {
      * Special object to transfer data between scenes/FXML.
      */
     public Map<String, Object> data;
-
 
     /**
      * It is a reference to this class so that other classes related to the different views can use it.
@@ -94,6 +93,14 @@ public class UniGraoVerse extends Application {
             System.err.println("Stack trace: ");
             e.printStackTrace();
         }
-
     }
+
+    /*
+    * Se ejecuta al cerrar la aplicación
+     */
+    @Override
+    public void stop() {
+        PersistenceService.close();
+    }
+
 }
