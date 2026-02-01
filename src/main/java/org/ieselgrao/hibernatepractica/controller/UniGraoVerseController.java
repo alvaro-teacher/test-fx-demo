@@ -5,9 +5,8 @@ import java.time.LocalDate;
 import java.util.*;
 
 import com.google.gson.Gson;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.Query;
-import org.ieselgrao.hibernatepractica.dao.PersistenceService;
+import org.ieselgrao.hibernatepractica.dao.PlanetDAO;
+import org.ieselgrao.hibernatepractica.dao.SolarSystemDAO;
 import org.ieselgrao.hibernatepractica.model.Planet;
 import org.ieselgrao.hibernatepractica.model.SolarSystem;
 
@@ -18,120 +17,155 @@ public class UniGraoVerseController {
 
     private List<SolarSystem> solarSystems;
 
-    public UniGraoVerseController() {
-        /*PersistenceService.insertHardcodedData();*/
+    private SolarSystemDAO ssdao = new SolarSystemDAO();
+    private PlanetDAO pdao = new PlanetDAO();
+
+    public UniGraoVerseController()
+    {
         solarSystems = loadSolarSystems();
     }
 
     /*
-    * Carga todos los SolarSystems (de la unidad de persistencia seleccionada);
-    *   no los carga con sus planetas;
+    * Carga todos los SolarSystems; no los carga con sus planetas;
     */
     private List<SolarSystem> loadSolarSystems()
     {
-        EntityManager em = PersistenceService.createEntityManager(); //Creamos el EM
-        List<SolarSystem> solarSystems = null;
-
-        try {
-            //Usaremos una consulta de JPQL
-            String jpqlQuery = "SELECT p FROM SolarSystem p";
-            Query q = em.createQuery(jpqlQuery, SolarSystem.class);
-            solarSystems = q.getResultList();
-        }
-        catch (Exception e) {
-            System.out.println("Error al importar todos los sistemas solares: " + e.getMessage());
-        }
-        finally {
-            //Cerramos el EM
-            if (em != null && em.isOpen())
-                em.close();
-        }
-
-        return solarSystems;
+        return ssdao.findAll();
     }
 
     /*
-     * Carga un SolarSystem (de la unidad de persistencia seleccionada);
-     *   lo carga con sus planetas;
+     * Add a solar system to the controller. Also, call persistence!
      */
-    private SolarSystem loadSolarSystemWithPlanets(int solarSystem_id)
+    public void addSolarSystem(String name, String starName, double starDistance, double radius)
     {
-        EntityManager em = PersistenceService.createEntityManager();
-        SolarSystem solarSystem = null;
+        SolarSystem ss = new SolarSystem(name, starName, starDistance, radius);
 
-        try {
-            //Usaremos una consulta de JPQL
-            String jpqlQuery = "SELECT s FROM SolarSystem s LEFT JOIN FETCH s.planets WHERE s.id = :id";
-            Query q = em.createQuery(jpqlQuery, SolarSystem.class);
-            q.setParameter("id", solarSystem_id);
-            solarSystem = (SolarSystem) q.getSingleResult();
+        // Persistencia
+        ssdao.save(ss);
 
-        }
-        catch (Exception e) {
-            System.out.println("Error al importar el sistema solar seleccionado con sus planetas: " + e.getMessage());
-        }
-        finally {
-            //Cerramos el EM
-            if (em != null && em.isOpen())
-                em.close();
-        }
+        // Coherencia en memoria
+        solarSystems.add(ss);
 
-        return solarSystem;
+        System.out.println("Añadido un nuevo sistema solar: " + name);
     }
 
-    /**
-     * TODO:Add a solar system to the controller. Also, call persistence!
+    /*
+     * Update an existing planet to the controller. Also, call persistence!
+     *     return true is succesful, false if fail
      */
-    public void addSolarSystem(String name, String starName, double starDistance, double Radius) {
-        // solarSystems.add(new ...)
-    }
-
-    /**
-     * TODO: Update an existing planet to the controller. Also, call persistence!
-     * @return true is succesful, false if fail
-     */
-    public boolean updatePlanet(int ID, String name, double mass, double Radius, double gravity, LocalDate date) {
-        for (SolarSystem solarSystem : solarSystems) {
-            for (Planet planet : solarSystem.getPlanets()) {
-                if (planet.getId() == ID) {
+    public boolean updatePlanet(int planetId, String name, double mass, double radius, double gravity, LocalDate date)
+    {
+        for (SolarSystem solarSystem : solarSystems)
+        {
+            for (Planet planet : solarSystem.getPlanets())
+            {
+                if (planet.getId() == planetId)
+                {
+                    // Actualizar en memoria
                     planet.setName(name);
                     planet.setMass(mass);
-                    planet.setRadius(Radius);
+                    planet.setRadius(radius);
                     planet.setGravity(gravity);
                     planet.setLastAlbedoMeasurement(date);
+
+                    // Persistencia
+                    pdao.update(planet);
+
+                    return true;
                 }
             }
         }
-        return true;
+        return false;
     }
 
-    /**
-     * TODO: You might need to change this code to call persistence. Also, ensure ID is managed somehow!
+    /*
+     * Add a planet to the controller. Also, call persistence!
      */
-    public void addPlanet(int solarSystemId, String name, double mass, double radius, double gravity, LocalDate lastAlbedoMeasurement) {
+    public void addPlanet(int solarSystemId, String name, double mass, double radius, double gravity, LocalDate lastAlbedoMeasurement)
+    {
         for (SolarSystem ss : solarSystems)
         {
             if (ss.getId() == solarSystemId)
             {
-                ss.getPlanets().add(new Planet(name, mass, radius, gravity, lastAlbedoMeasurement));
-                System.out.println("Added new planet to Solar System " + solarSystemId + ". Current size is: " + ss.getPlanets().size());
+                Planet planet = new Planet(name, mass, radius, gravity, lastAlbedoMeasurement);
+
+                // Coherencia en memoria
+                ss.getPlanets().add(planet);
+                planet.setSolarSystem(ss);
+
+                // Persistencia: basta con actualizar el padre
+                ssdao.update(ss);
+
+                System.out.println("Añadido nuevo planeta al sistema solar " + solarSystemId);
                 return;
             }
         }
-        System.err.println("Could not find solar system with id: " + solarSystemId);
+        System.out.println("No se pudo encontrar sistema solar con id: " + solarSystemId);
     }
 
-    // TODO: remove Planets from Java, but also from persistence
-    public void removePlanet(int planetId) {
+    /*
+    * Remove Planet from Java, but also from persistence
+    */
+    public void removePlanet(int planetId)
+    {
+        for (SolarSystem ss : solarSystems)
+        {
+            // Creamos una copia de la lista original de planetas para poder modificar la original mientras iteramos en la copia
+            List<Planet> planetsAux = new ArrayList<>(ss.getPlanets());
+            for (Planet planet : planetsAux)
+            {
+                if (planet.getId() == planetId)
+                {
+                    // Coherencia en memoria
+                    ss.getPlanets().remove(planet);
+                    planet.setSolarSystem(null);
 
+                    // Persistencia
+                    pdao.delete(planetId);
+
+                    System.out.println("Planeta eliminado: " + planetId);
+                    return;
+                }
+            }
+        }
+        System.out.println("Planeta no encontrado: " + planetId);
     }
-    public void removeSolarSystem(int solarSystemId){
 
+    /*
+    * Remove SolarSystem from Java, but also from persistence
+    */
+    public void removeSolarSystem(int solarSystemId)
+    {
+        SolarSystem toRemove = null;
+
+        for (SolarSystem ss : solarSystems)
+        {
+            if (ss.getId() == solarSystemId)
+            {
+                toRemove = ss;
+                break;
+            }
+        }
+
+        if (toRemove != null)
+        {
+            // Coherencia en memoria
+            solarSystems.remove(toRemove);
+
+            // Persistencia
+            ssdao.delete(solarSystemId);
+
+            System.out.println("Sistema solar eliminado: " + solarSystemId);
+        }
+        else
+        {
+            System.err.println("Sistema solar no encontrado: " + solarSystemId);
+        }
     }
 
-    /**
+    /*
      * Get the list of solar systems
-     * @return List of solar system in JSON format with keys name, star and radius
+     *     return List of solar system in JSON format with keys name, star and radius
      */
     public List<String> getSolarSystemsData()
     {
@@ -159,7 +193,7 @@ public class UniGraoVerseController {
         Gson gson = new Gson();
 
         // Cargar el SolarSystem seleccionado con sus planets
-        SolarSystem ss = loadSolarSystemWithPlanets(solarSystemId);
+        SolarSystem ss = ssdao.findWithPlanets(solarSystemId);
 
         for (Planet p : ss.getPlanets()){
             Map<String, String> data = new HashMap<>();
@@ -174,6 +208,5 @@ public class UniGraoVerseController {
 
         return planetsData;
     }
-
 
 }

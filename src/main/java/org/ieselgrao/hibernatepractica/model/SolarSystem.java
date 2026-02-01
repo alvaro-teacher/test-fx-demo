@@ -23,6 +23,7 @@ public class SolarSystem {
     private List<Planet> planets;
     // 'mappedBy' indica que la FK en Planet está en su atributo solarSystem
     // 'cascade = ALL' hace que al persistir un SolarSystem se persistan también sus Planet
+    // por defecto tiene 'fetch = FetchType.LAZY', lo cual hace que no se carguen los planetas al cargar el solarSystem, salvo que acceda a ellos antes de cerrar el EM
 
 
     //Contructor sin parámetros requerido por Hibernate

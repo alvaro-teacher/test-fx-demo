@@ -27,7 +27,8 @@ public class PersistenceService {
         try
         {
             // Si ya existe un EMF, cerrarlo antes de crear otro
-            if (emf != null && emf.isOpen()) {
+            if (emf != null && emf.isOpen())
+            {
                 emf.close();
                 persistenceUnitName = null;
             }

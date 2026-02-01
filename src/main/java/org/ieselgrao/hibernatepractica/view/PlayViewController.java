@@ -39,7 +39,8 @@ public class PlayViewController {
     private int selectedSolarSystem_id = 1;        // Id from the selected solar system
 
     @FXML
-    public void initialize() {
+    public void initialize()
+    {
         controller = new UniGraoVerseController();
         loadSolarSystemsTable();
         setupBackButton();
@@ -63,7 +64,8 @@ public class PlayViewController {
         );
     }
 
-    private void loadPlanetsTable() {
+    private void loadPlanetsTable()
+    {
         currentLevel = "planets";
         List<String> planets = controller.getPlanetsData(selectedSolarSystem_id);
 
@@ -146,7 +148,8 @@ public class PlayViewController {
         }
 
         try {
-            controller.updatePlanet(selectedSolarSystem_id, name, mass, radius, gravity, date);
+            int planetId = Integer.parseInt(row.get(0));
+            controller.updatePlanet(planetId, name, mass, radius, gravity, date);
         } catch (Exception e) {
             showErrorDialog("Invalid planet update", e.getMessage());
         }
@@ -249,23 +252,41 @@ public class PlayViewController {
      * Add planet/solar system logic
      */
     @FXML
-    private void setupAddButton() {
+    private void setupAddButton()
+    {
         addButton.setOnAction(e -> showAddDialog());
     }
 
-    // TODO: complete this method calling properly to the controller
     @FXML
-    private void setupDeleteButton() {
+    private void setupDeleteButton()
+    {
         deleteButton.setOnAction( e -> {
             List<String> selectedRow = mainTableView.getSelectionModel().getSelectedItem();
-            if (currentLevel.equals("planets")) {
-                // controller.removePlanet(...);
-            } else if (currentLevel.equals("solarSystems")) {
-                // controller.removeSolarSystem(...);
+
+            /*if (selectedRow == null) {
+                showErrorDialog("No selection", "Please select a row to delete.");
+                return;
+            }*/
+
+            int id = Integer.parseInt(selectedRow.get(0));
+
+            if (currentLevel.equals("planets"))
+            {
+                controller.removePlanet(id);
+                loadPlanetsTable();
             }
-            System.out.println("Deleting is still not implemented: " + selectedRow);
+            else if (currentLevel.equals("solarSystems"))
+            {
+                controller.removeSolarSystem(id);
+                loadSolarSystemsTable();
+            }
+            /*else
+            {
+                System.err.println("Invalid level: " + currentLevel);
+            }*/
         });
     }
+
 
 
     private void showAddDialog()
