@@ -263,11 +263,6 @@ public class PlayViewController {
         deleteButton.setOnAction( e -> {
             List<String> selectedRow = mainTableView.getSelectionModel().getSelectedItem();
 
-            /*if (selectedRow == null) {
-                showErrorDialog("No selection", "Please select a row to delete.");
-                return;
-            }*/
-
             int id = Integer.parseInt(selectedRow.get(0));
 
             if (currentLevel.equals("planets"))
@@ -280,10 +275,6 @@ public class PlayViewController {
                 controller.removeSolarSystem(id);
                 loadSolarSystemsTable();
             }
-            /*else
-            {
-                System.err.println("Invalid level: " + currentLevel);
-            }*/
         });
     }
 

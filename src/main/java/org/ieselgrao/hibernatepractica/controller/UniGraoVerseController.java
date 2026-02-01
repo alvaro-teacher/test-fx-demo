@@ -15,6 +15,8 @@ import org.ieselgrao.hibernatepractica.model.SolarSystem;
  */
 public class UniGraoVerseController {
 
+    //Esta lista solo tiene los sistemas solares, pero no sus planetas
+    //  Nunca debemos acceder a getPlanets() desde los objetos guardados en solarSystems
     private List<SolarSystem> solarSystems;
 
     private SolarSystemDAO ssdao = new SolarSystemDAO();
@@ -55,52 +57,49 @@ public class UniGraoVerseController {
      */
     public boolean updatePlanet(int planetId, String name, double mass, double radius, double gravity, LocalDate date)
     {
-        for (SolarSystem solarSystem : solarSystems)
-        {
-            for (Planet planet : solarSystem.getPlanets())
-            {
-                if (planet.getId() == planetId)
-                {
-                    // Actualizar en memoria
-                    planet.setName(name);
-                    planet.setMass(mass);
-                    planet.setRadius(radius);
-                    planet.setGravity(gravity);
-                    planet.setLastAlbedoMeasurement(date);
-
-                    // Persistencia
-                    pdao.update(planet);
-
-                    return true;
-                }
-            }
+        // Cargar el planeta directamente desde la BD
+        Planet planet = pdao.find(planetId);
+        if (planet == null) {
+            System.out.println("No se encontró planeta con id: " + planetId);
+            return false;
         }
-        return false;
+
+        // Actualizar en memoria
+        planet.setName(name);
+        planet.setMass(mass);
+        planet.setRadius(radius);
+        planet.setGravity(gravity);
+        planet.setLastAlbedoMeasurement(date);
+
+        // Persistencia
+        pdao.update(planet);
+
+        return true;
     }
+
 
     /*
      * Add a planet to the controller. Also, call persistence!
      */
-    public void addPlanet(int solarSystemId, String name, double mass, double radius, double gravity, LocalDate lastAlbedoMeasurement)
-    {
-        for (SolarSystem ss : solarSystems)
-        {
-            if (ss.getId() == solarSystemId)
-            {
-                Planet planet = new Planet(name, mass, radius, gravity, lastAlbedoMeasurement);
+    public void addPlanet(int solarSystemId, String name, double mass, double radius, double gravity, LocalDate lastAlbedoMeasurement) {
 
-                // Coherencia en memoria
-                ss.getPlanets().add(planet);
-                planet.setSolarSystem(ss);
-
-                // Persistencia: basta con actualizar el padre
-                ssdao.update(ss);
-
-                System.out.println("Añadido nuevo planeta al sistema solar " + solarSystemId);
-                return;
-            }
+        // Cargar el sistema solar con sus planetas
+        SolarSystem ss = ssdao.findWithPlanets(solarSystemId);
+        if (ss == null) {
+            System.out.println("No se pudo encontrar sistema solar con id: " + solarSystemId);
+            return;
         }
-        System.out.println("No se pudo encontrar sistema solar con id: " + solarSystemId);
+
+        Planet planet = new Planet(name, mass, radius, gravity, lastAlbedoMeasurement);
+
+        // Coherencia en memoria
+        ss.getPlanets().add(planet);
+        planet.setSolarSystem(ss);
+
+        // Persistencia
+        ssdao.update(ss);
+
+        System.out.println("Añadido nuevo planeta al sistema solar " + solarSystemId);
     }
 
     /*
@@ -108,27 +107,23 @@ public class UniGraoVerseController {
     */
     public void removePlanet(int planetId)
     {
-        for (SolarSystem ss : solarSystems)
-        {
-            // Creamos una copia de la lista original de planetas para poder modificar la original mientras iteramos en la copia
-            List<Planet> planetsAux = new ArrayList<>(ss.getPlanets());
-            for (Planet planet : planetsAux)
-            {
-                if (planet.getId() == planetId)
-                {
-                    // Coherencia en memoria
-                    ss.getPlanets().remove(planet);
-                    planet.setSolarSystem(null);
-
-                    // Persistencia
-                    pdao.delete(planetId);
-
-                    System.out.println("Planeta eliminado: " + planetId);
-                    return;
-                }
-            }
+        // Cargar el planeta directamente desde la BD
+        Planet planet = pdao.find(planetId);
+        if (planet == null) {
+            System.out.println("Planeta no encontrado: " + planetId);
+            return;
         }
-        System.out.println("Planeta no encontrado: " + planetId);
+
+        SolarSystem ss = planet.getSolarSystem();
+
+        // Coherencia en memoria
+        ss.getPlanets().remove(planet);
+        planet.setSolarSystem(null);
+
+        // Persistencia
+        pdao.delete(planetId);
+
+        System.out.println("Planeta eliminado: " + planetId);
     }
 
     /*
@@ -186,7 +181,7 @@ public class UniGraoVerseController {
 
     /**
      * Get the list of planets for a given solar system
-     * @return A list with all planets data, in json format with keys 'name', 'mass' and 'radius'
+     *   return a list with all planets data, in json format with keys 'name', 'mass' and 'radius'
      */
     public List<String> getPlanetsData(int solarSystemId) {
         List<String> planetsData = new ArrayList<>();
