@@ -114,14 +114,15 @@ public class UniGraoVerseController {
             return;
         }
 
-        SolarSystem ss = planet.getSolarSystem();
+        // Cargar el sistema solar con sus planetas
+        SolarSystem ss = ssdao.findWithPlanets(planet.getSolarSystem().getId()); //SolarSystem ss = planet.getSolarSystem();
 
         // Coherencia en memoria
         ss.getPlanets().remove(planet);
         planet.setSolarSystem(null);
 
         // Persistencia
-        pdao.delete(planetId);
+        pdao.delete(planetId); //En su lugar también podría actualizar desde el padre con: ssdao.update(ss);
 
         System.out.println("Planeta eliminado: " + planetId);
     }

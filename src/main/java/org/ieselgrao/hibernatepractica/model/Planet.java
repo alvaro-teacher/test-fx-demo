@@ -32,6 +32,7 @@ public class Planet {
     @ManyToOne
     @JoinColumn(name = "solar_system_id")
     private SolarSystem solarSystem;
+    //Al cargarse un Planet, su solarSystem se carga sin sus planetas (lazy load)
 
     //Contructor sin parámetros requerido por Hibernate
     public Planet()
@@ -130,6 +131,10 @@ public class Planet {
         this.hasRings = hasRings;
     }
 
+    /*
+    * Tener presente que esta referencia a su solarSystem tiene el solarSystem sin sus planetas,
+    *   y por tanto no sirve para actualizar los planetas del solarSystem
+    */
     public SolarSystem getSolarSystem() {
         return solarSystem;
     }

@@ -12,7 +12,8 @@ import java.util.List;
 public class PlanetDAO {
 
     /*
-    * Carga y devuelve un Planet, buscando por id
+    * Carga y devuelve un Planet, buscando por id;
+    *   En su referencia a su solarSystem, cargará el solarSystem sin sus planetas;
     */
     public Planet find(int id)
     {
@@ -102,12 +103,15 @@ public class PlanetDAO {
             planet = em.find(Planet.class, id);
             //Eliminamos de la persistencia el registro del objeto planet
             //  Como la referencia @OneToMany del objeto padre a los objetos hijos tiene orphanRemoval=true,
-            //  no lo haremos eliminando directamente el hijo, sino eliminando su referencia en la List del padre;
+            //  no lo haremos eliminando directamente el hijo (em.remove(planet);), sino eliminando su referencia en la List del padre;
             if (planet != null)
             {
-                planet.getSolarSystem().getPlanets().remove(planet);
+                //Eliminamos la referencia al planet en la lista del solarSystem
+                SolarSystem ss = new SolarSystemDAO().findWithPlanets(planet.getSolarSystem().getId());  //No sirve SolarSystem ss = planet.getSolarSystem(); porque este solarSystem no tiene sus planetas
+                ss.getPlanets().remove(planet);
+
+                //Eliminamos la referencia al solarSystem en el planet
                 planet.setSolarSystem(null);
-                /*em.remove(planet);*/
             }
 
             transaction.commit();
