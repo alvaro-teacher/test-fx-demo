@@ -38,8 +38,9 @@ public class PersistenceService {
         }
         catch (Exception e)
         {
-            System.out.println("Error abriendo EMF: " + puName + "\n" + e.getMessage());
-            throw new RuntimeException("No se pudo inicializar la unidad de persistencia " + puName, e);
+            String errmensaje = "Error abriendo EMF: " + puName + "\n" + e.getMessage();
+            System.out.println(errmensaje);
+            throw new RuntimeException(errmensaje, e);
         }
     }
 

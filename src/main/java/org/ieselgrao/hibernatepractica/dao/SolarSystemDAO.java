@@ -24,7 +24,9 @@ public class SolarSystemDAO {
             ss = em.find(SolarSystem.class, id);
         }
         catch (Exception e) {
-            System.out.println("Error al importar sistema solar con id: " + id + ". Message: " + e.getMessage());
+            String errmensaje = "Error al importar sistema solar con id: " + id + ". Message: " + e.getMessage();
+            System.out.println(errmensaje);
+            throw new RuntimeException(errmensaje, e);
         }
         finally {
             //Cerramos el EM
@@ -50,7 +52,9 @@ public class SolarSystemDAO {
             ss.getPlanets().size();
         }
         catch (Exception e) {
-            System.out.println("Error al importar sistema solar con id: " + id + ". Message: " + e.getMessage());
+            String errmensaje = "Error al importar sistema solar con id: " + id + ". Message: " + e.getMessage();
+            System.out.println(errmensaje);
+            throw new RuntimeException(errmensaje, e);
         }
         finally {
             //Cerramos el EM
@@ -77,7 +81,9 @@ public class SolarSystemDAO {
             solarSystems = q.getResultList();
         }
         catch (Exception e) {
-            System.out.println("Error al importar todos los sistemas solares: " + e.getMessage());
+            String errmensaje = "Error al importar todos los sistemas solares: " + e.getMessage();
+            System.out.println(errmensaje);
+            throw new RuntimeException(errmensaje, e);
         }
         finally {
             //Cerramos el EM
@@ -102,10 +108,13 @@ public class SolarSystemDAO {
             System.out.println("Guardado con éxito sistema solar con id: " + ss.getId());
         }
         catch (Exception e) {
-            System.out.println("Error al persistir sistema solar con id: " + ss.getId() + ". Message: " + e.getMessage());
             //Deshacemos la transacción
             if (transaction != null && transaction.isActive())
                 transaction.rollback();
+
+            String errmensaje = "Error al persistir sistema solar con id: " + ss.getId() + ". Message: " + e.getMessage();
+            System.out.println(errmensaje);
+            throw new RuntimeException(errmensaje, e);
         }
         finally {
             //Cerramos el EM
@@ -127,9 +136,12 @@ public class SolarSystemDAO {
             System.out.println("Actualizado con éxito sistema solar con id: " + ss.getId());
         }
         catch (Exception e) {
-            System.out.println("Error al persistir sistema solar con id: " + ss.getId() + ". Message: " + e.getMessage());
             if (transaction != null && transaction.isActive())
                 transaction.rollback();
+
+            String errmensaje = "Error al persistir sistema solar con id: " + ss.getId() + ". Message: " + e.getMessage();
+            System.out.println(errmensaje);
+            throw new RuntimeException(errmensaje, e);
         }
         finally {
             if (em.isOpen())
@@ -161,16 +173,17 @@ public class SolarSystemDAO {
             System.out.println("Eliminado con éxito sistema solar con id: " + id);
         }
         catch (Exception e) {
-            System.out.println("Error al eliminar sistema solar con id: " + id + ". Message: " + e.getMessage());
             if (transaction != null && transaction.isActive())
                 transaction.rollback();
+
+            String errmensaje = "Error al eliminar sistema solar con id: " + id + ". Message: " + e.getMessage();
+            System.out.println(errmensaje);
+            throw new RuntimeException(errmensaje, e);
         }
         finally {
             if (em.isOpen())
                 em.close();
         }
     }
-
-
 
 }

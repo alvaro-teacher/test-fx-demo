@@ -27,7 +27,9 @@ public class PlanetDAO {
 
         }
         catch (Exception e) {
-            System.out.println("Error al importar planeta con id: " + id + ". Message: " + e.getMessage());
+            String errmensaje = "Error al importar planeta con id: " + id + ". Message: " + e.getMessage();
+            System.out.println(errmensaje);
+            throw new RuntimeException(errmensaje, e);
         }
         finally {
             //Cerramos el EM
@@ -52,10 +54,13 @@ public class PlanetDAO {
             System.out.println("Guardado con éxito planeta con id: " + planet.getId());
         }
         catch (Exception e) {
-            System.out.println("Error al persistir planeta con id: " + planet.getId() + ". Message: " + e.getMessage());
             //Deshacemos la transacción
             if (transaction != null && transaction.isActive())
                 transaction.rollback();
+
+            String errmensaje = "Error al persistir planeta con id: " + planet.getId() + ". Message: " + e.getMessage();
+            System.out.println(errmensaje);
+            throw new RuntimeException(errmensaje, e);
         }
         finally {
             //Cerramos el EM
@@ -76,9 +81,12 @@ public class PlanetDAO {
             System.out.println("Actualizado con éxito planeta con id: " + planet.getId());
         }
         catch (Exception e) {
-            System.out.println("Error al persistir planeta con id: " + planet.getId() + ". Message: " + e.getMessage());
             if (transaction != null && transaction.isActive())
                 transaction.rollback();
+
+            String errmensaje = "Error al persistir planeta con id: " + planet.getId() + ". Message: " + e.getMessage();
+            System.out.println(errmensaje);
+            throw new RuntimeException(errmensaje, e);
         }
         finally {
             if (em.isOpen())
@@ -118,9 +126,12 @@ public class PlanetDAO {
             System.out.println("Eliminado con éxito planeta con id: " + id);
         }
         catch (Exception e) {
-            System.out.println("Error al eliminar planeta con id: " + id + ". Message: " + e.getMessage());
             if (transaction != null && transaction.isActive())
                 transaction.rollback();
+
+            String errmensaje = "Error al eliminar planeta con id: " + id + ". Message: " + e.getMessage();
+            System.out.println(errmensaje);
+            throw new RuntimeException(errmensaje, e);
         }
         finally {
             if (em.isOpen())

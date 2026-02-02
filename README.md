@@ -9,6 +9,7 @@
 - modificados los métodos con TODO, la mayoría en UniGraoVerseController y alguno en PlayViewController
 - método stop() en UniGraoVerse para llamar al cierre del EMF al cerrar la aplicación
 - algún otro cambio en otras clases o métodos
+- he quitado solarSystems de UniGraoVerseController, para evitar su mantenimiento en paralelo al de la base de datos
 
 ## Dificultades
 

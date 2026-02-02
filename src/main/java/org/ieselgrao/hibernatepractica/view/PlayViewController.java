@@ -50,51 +50,61 @@ public class PlayViewController {
 
     private void loadSolarSystemsTable()
     {
-        currentLevel = "solarSystems";
-        List<String> solarSystems = controller.getSolarSystemsData();
+        try {
+            currentLevel = "solarSystems";
+            List<String> solarSystems = controller.getSolarSystemsData();
 
-        setupTable(
-                List.of("ID", "Solar System", "Main Star", "Distance to the Sun", "Radius of the solar system"),
-                List.of("id", "name", "star", "distance", "radius"),
-                solarSystems,
-                selection -> {
-                    selectedSolarSystem_id = Integer.parseInt(selection.getFirst());
-                    loadPlanetsTable();
-                }
-        );
+            setupTable(
+                    List.of("ID", "Solar System", "Main Star", "Distance to the Sun", "Radius of the solar system"),
+                    List.of("id", "name", "star", "distance", "radius"),
+                    solarSystems,
+                    selection -> {
+                        selectedSolarSystem_id = Integer.parseInt(selection.getFirst());
+                        loadPlanetsTable();
+                    }
+            );
+        } catch (Exception ex) {
+            showErrorDialog("Operación fallida", ex.getMessage());
+        }
     }
 
     private void loadPlanetsTable()
     {
-        currentLevel = "planets";
-        List<String> planets = controller.getPlanetsData(selectedSolarSystem_id);
+        try {
+            currentLevel = "planets";
+            List<String> planets = controller.getPlanetsData(selectedSolarSystem_id);
 
-        setupTable(
-                List.of("ID", "Planets", "Mass", "Radius", "Gravity", "Last albedo measurement date"),
-                List.of("id", "name", "mass", "radius", "gravity", "date"),
-                planets,
-                null
-        );
+            setupTable(
+                    List.of("ID", "Planets", "Mass", "Radius", "Gravity", "Last albedo measurement date"),
+                    List.of("id", "name", "mass", "radius", "gravity", "date"),
+                    planets,
+                    null
+            );
 
-        // Make fields editable
-        // Note that loops starts on 1. This leaves first column (id) as non-editable
-        for (int i = 1; i < mainTableView.getColumns().size(); i++) {
-            final int colIndex = i;
-            TableColumn<List<String>, String> column = (TableColumn<List<String>, String>) mainTableView.getColumns().get(i);
+            // Make fields editable
+            // Note that loops starts on 1. This leaves first column (id) as non-editable
+            for (int i = 1; i < mainTableView.getColumns().size(); i++) {
+                final int colIndex = i;
+                TableColumn<List<String>, String> column =
+                        (TableColumn<List<String>, String>) mainTableView.getColumns().get(i);
 
-            column.setCellFactory(TextFieldTableCell.forTableColumn());
-            column.setOnEditCommit(event -> {
-                List<String> row = event.getRowValue();
-                row.set(colIndex, event.getNewValue());
+                column.setCellFactory(TextFieldTableCell.forTableColumn());
+                column.setOnEditCommit(event -> {
+                    List<String> row = event.getRowValue();
+                    row.set(colIndex, event.getNewValue());
 
-                updatePlanetInController(row);
-            });
+                    updatePlanetInController(row);
+                });
+            }
+
+            mainTableView.setEditable(true);
+            mainTableView.getSelectionModel().setCellSelectionEnabled(false);
+            mainTableView.getSelectionModel().clearSelection();
+            mainTableView.setOnMouseClicked(null);
+
+        } catch (Exception ex) {
+            showErrorDialog("Operación fallida", ex.getMessage());
         }
-
-        mainTableView.setEditable(true);
-        mainTableView.getSelectionModel().setCellSelectionEnabled(false);
-        mainTableView.getSelectionModel().clearSelection();
-        mainTableView.setOnMouseClicked(null);
     }
 
     private void addNewEmptyRow()
@@ -231,7 +241,8 @@ public class PlayViewController {
     }
 
     @FXML
-    private void setupBackButton() {
+    private void setupBackButton()
+    {
         backButton.setOnAction(e -> {
             System.out.println(currentLevel);
             try {
@@ -260,25 +271,25 @@ public class PlayViewController {
     @FXML
     private void setupDeleteButton()
     {
-        deleteButton.setOnAction( e -> {
-            List<String> selectedRow = mainTableView.getSelectionModel().getSelectedItem();
+        deleteButton.setOnAction(e -> {
+            try {
+                List<String> selectedRow = mainTableView.getSelectionModel().getSelectedItem();
+                int id = Integer.parseInt(selectedRow.get(0));
 
-            int id = Integer.parseInt(selectedRow.get(0));
+                if (currentLevel.equals("planets")) {
+                    controller.removePlanet(id);
+                    loadPlanetsTable();
+                }
+                else if (currentLevel.equals("solarSystems")) {
+                    controller.removeSolarSystem(id);
+                    loadSolarSystemsTable();
+                }
 
-            if (currentLevel.equals("planets"))
-            {
-                controller.removePlanet(id);
-                loadPlanetsTable();
-            }
-            else if (currentLevel.equals("solarSystems"))
-            {
-                controller.removeSolarSystem(id);
-                loadSolarSystemsTable();
+            } catch (Exception ex) {
+                showErrorDialog("Operación fallida", ex.getMessage());
             }
         });
     }
-
-
 
     private void showAddDialog()
     {
@@ -289,7 +300,6 @@ public class PlayViewController {
         // Botones de confirmación
         ButtonType saveButtonType = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(saveButtonType, ButtonType.CANCEL);
-
 
         GridPane grid = new GridPane();
         grid.setHgap(10);
