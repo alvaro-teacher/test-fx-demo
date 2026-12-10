@@ -15,10 +15,6 @@ import org.ieselgrao.hibernatepractica.model.SolarSystem;
  */
 public class UniGraoVerseController {
 
-    /*//Esta lista solo tiene los sistemas solares, pero no sus planetas
-    //  Nunca debemos acceder a getPlanets() desde los objetos guardados en solarSystems
-    private List<SolarSystem> solarSystems;*/
-
     private SolarSystemDAO ssdao = new SolarSystemDAO();
     private PlanetDAO pdao = new PlanetDAO();
 
