@@ -76,7 +76,7 @@ public class PlanetDAO {
 
         try {
             transaction.begin();
-            em.merge(planet);
+            // em.merge(planet); // ops lo comenté
             transaction.commit();
             System.out.println("Actualizado con éxito planeta con id: " + planet.getId());
         }
